@@ -11,10 +11,19 @@
     "target": "es2015",
     "module": "esnext",
     "lib": ["es2020", "dom"],
+    "types": ["node"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
-    "paths": {}
+    "paths": {
+      "@task-management-api/analytics": ["analytics/src/index.ts"],
+      "@task-management-api/auth": ["auth/src/index.ts"],
+      "@task-management-api/data-access": ["data-access/src/index.ts"],
+      "@task-management-api/models": ["models/src/index.ts"],
+      "@task-management-api/tasks": ["tasks/src/index.ts"],
+      "@task-management-api/users": ["users/src/index.ts"],
+      "@task-management-api/utils": ["utils/src/index.ts"]
+    }
   },
   "exclude": ["node_modules", "tmp"]
 }

@@ -1,14 +1,83 @@
-/**
- * Environment Configuration Manager
- * This file centralizes all environment variables for the application
- * Use this instead of directly accessing process.env
- */
+// Environment configuration
 
-const getEnv = () => {
+export interface EnvConfig {
+  // Application Configuration
+  NODE_ENV: string;
+  PORT: number;
+  API_PREFIX: string;
+  API_VERSION: string;
+  
+  // Database Configuration
+  DATABASE_URL: string;
+  
+  // Azure Cosmos DB Configuration
+  COSMOS_DB_ENDPOINT: string;
+  COSMOS_DB_KEY: string;
+  COSMOS_DB_DATABASE: string;
+  COSMOS_DB_CONTAINER: string;
+  
+  // Authentication Configuration
+  JWT_SECRET: string;
+  JWT_EXPIRES_IN: string;
+  JWT_REFRESH_SECRET: string;
+  JWT_REFRESH_EXPIRES_IN: string;
+  BCRYPT_ROUNDS: number;
+  
+  // Redis Configuration (for Bull Queue and Caching)
+  REDIS_HOST: string;
+  REDIS_PORT: number;
+  REDIS_PASSWORD: string;
+  REDIS_DB: number;
+  
+  // Rate Limiting Configuration
+  THROTTLE_TTL: number;
+  THROTTLE_LIMIT: number;
+  
+  // Email Configuration (for task reminders)
+  SMTP_HOST: string;
+  SMTP_PORT: number;
+  SMTP_SECURE: boolean;
+  SMTP_USER: string;
+  SMTP_PASS: string;
+  SMTP_FROM: string;
+  
+  // Logging Configuration
+  LOG_LEVEL: string;
+  LOG_FORMAT: string;
+  
+  // CORS Configuration
+  CORS_ORIGIN: string | string[];
+  CORS_CREDENTIALS: boolean;
+  
+  // Swagger Configuration
+  SWAGGER_ENABLED: boolean;
+  SWAGGER_PATH: string;
+  SWAGGER_TITLE: string;
+  SWAGGER_DESCRIPTION: string;
+  SWAGGER_VERSION: string;
+  
+  // Security Configuration
+  HELMET_ENABLED: boolean;
+  COMPRESSION_ENABLED: boolean;
+  
+  // Testing Configuration
+  TEST_DATABASE_URL: string;
+  
+  // Feature Flags
+  ENABLE_TASK_REMINDERS: boolean;
+  ENABLE_ANALYTICS: boolean;
+  ENABLE_RATE_LIMITING: boolean;
+  
+  // Monitoring Configuration
+  SENTRY_DSN: string;
+  MONITORING_ENABLED: boolean;
+}
+
+export const getEnv = (): EnvConfig => {
   return {
     // Application Configuration
     NODE_ENV: process.env.NODE_ENV || 'development',
-    PORT: parseInt(process.env.PORT, 10) || 3000,
+    PORT: parseInt(process.env.PORT || '3000', 10),
     API_PREFIX: process.env.API_PREFIX || 'api',
     API_VERSION: process.env.API_VERSION || 'v1',
     
@@ -26,21 +95,21 @@ const getEnv = () => {
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '3600s',
     JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || 'your-refresh-token-secret',
     JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
-    BCRYPT_ROUNDS: parseInt(process.env.BCRYPT_ROUNDS, 10) || 10,
+    BCRYPT_ROUNDS: parseInt(process.env.BCRYPT_ROUNDS || '10', 10),
     
     // Redis Configuration (for Bull Queue and Caching)
     REDIS_HOST: process.env.REDIS_HOST || 'localhost',
-    REDIS_PORT: parseInt(process.env.REDIS_PORT, 10) || 6379,
+    REDIS_PORT: parseInt(process.env.REDIS_PORT || '6379', 10),
     REDIS_PASSWORD: process.env.REDIS_PASSWORD || '',
-    REDIS_DB: parseInt(process.env.REDIS_DB, 10) || 0,
+    REDIS_DB: parseInt(process.env.REDIS_DB || '0', 10),
     
     // Rate Limiting Configuration
-    THROTTLE_TTL: parseInt(process.env.THROTTLE_TTL, 10) || 60,
-    THROTTLE_LIMIT: parseInt(process.env.THROTTLE_LIMIT, 10) || 100,
+    THROTTLE_TTL: parseInt(process.env.THROTTLE_TTL || '60', 10),
+    THROTTLE_LIMIT: parseInt(process.env.THROTTLE_LIMIT || '100', 10),
     
     // Email Configuration (for task reminders)
     SMTP_HOST: process.env.SMTP_HOST || 'smtp.gmail.com',
-    SMTP_PORT: parseInt(process.env.SMTP_PORT, 10) || 587,
+    SMTP_PORT: parseInt(process.env.SMTP_PORT || '587', 10),
     SMTP_SECURE: process.env.SMTP_SECURE === 'true',
     SMTP_USER: process.env.SMTP_USER || '',
     SMTP_PASS: process.env.SMTP_PASS || '',
@@ -79,10 +148,9 @@ const getEnv = () => {
   };
 };
 
-// Validate required environment variables
-const validateEnv = () => {
+export const validateEnv = (): EnvConfig => {
   const env = getEnv();
-  const required = [];
+  const required: (keyof EnvConfig)[] = [];
   
   // In production, these are required
   if (env.NODE_ENV === 'production') {
@@ -101,9 +169,5 @@ const validateEnv = () => {
   return env;
 };
 
-// Export both for different use cases
-module.exports = {
-  getEnv,
-  validateEnv,
-  env: getEnv() // For direct access
-};
+// Export for direct access
+export const env = getEnv();
